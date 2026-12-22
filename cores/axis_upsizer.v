@@ -31,7 +31,10 @@ module axis_upsizer #
   reg [CNTR_WIDTH-1:0] int_cntr_reg;
   reg [DATA_WIDTH-1:0] int_data_reg;
 
+  wire [M_AXIS_TDATA_WIDTH-1:0] int_data_wire;
   wire int_last_wire, int_valid_wire, int_ready_wire;
+
+  assign int_data_wire = {s_axis_tdata, int_data_reg};
 
   assign int_last_wire = int_cntr_reg == cfg_data[CNTR_WIDTH-1:0];
 
@@ -50,7 +53,7 @@ module axis_upsizer #
 
     if(s_axis_tvalid & int_ready_wire)
     begin
-      int_data_reg <= {s_axis_tdata, int_data_reg[DATA_WIDTH-1:S_AXIS_TDATA_WIDTH]};
+      int_data_reg <= int_data_wire[M_AXIS_TDATA_WIDTH-1:S_AXIS_TDATA_WIDTH];
     end
   end
 
@@ -58,7 +61,7 @@ module axis_upsizer #
     .DATA_WIDTH(M_AXIS_TDATA_WIDTH)
   ) buf_0 (
     .aclk(aclk), .aresetn(aresetn),
-    .in_data({s_axis_tdata, int_data_reg}), .in_valid(int_valid_wire), .in_ready(int_ready_wire),
+    .in_data(int_data_wire), .in_valid(int_valid_wire), .in_ready(int_ready_wire),
     .out_data(m_axis_tdata), .out_valid(m_axis_tvalid), .out_ready(m_axis_tready)
   );
 
